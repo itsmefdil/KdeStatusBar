@@ -22,7 +22,7 @@ jobs:
       - name: Install dependencies
         run: |
           pacman -Syu --noconfirm --needed base-devel cmake extra-cmake-modules \
-            qt6-base qt6-declarative kwindowsystem python zip github-cli git
+            qt6-base qt6-declarative kwindowsystem python zip unzip github-cli git
       - uses: actions/checkout@v5
 
       - name: Check tag matches metadata.json and CMake versions
