@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Fadilah Riczky"
+            }
+        ],
+        "BugReportUrl": "https://github.com/itsmefdil/KdeStatusBar/issues",
+        "Category": "System Information",
+        "Description": "macOS-style menu bar extras: a clean replacement for the System Tray",
+        "Icon": "preferences-desktop-notification",
+        "Id": "io.github.itsmefdil.kdestatusbar",
+        "License": "GPL-3.0-or-later",
+        "Name": "Status Bar",
+        "Version": "1.0.0",
+        "Website": "https://github.com/itsmefdil/KdeStatusBar"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

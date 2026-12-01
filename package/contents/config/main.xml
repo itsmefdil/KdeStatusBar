@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- Items (keys are the SNI Id, or the title when an app has no Id) -->
+    <entry name="itemOrder" type="StringList"/>
+    <entry name="hiddenItems" type="StringList"/>
+    <entry name="neverItems" type="StringList"/>
+    <entry name="keepColorItems" type="StringList"/>
+    <!-- every item seen so far, "key<TAB>title", so settings list apps that are not running -->
+    <entry name="knownItems" type="StringList"/>
+
+    <!-- Native items; shown left to right like macOS: media, bluetooth, sound, battery, network -->
+    <entry name="extras" type="StringList">
+      <default>network,sound,battery</default>
+    </entry>
+    <entry name="batteryPercent" type="Bool">
+      <default>false</default>
+    </entry>
+
+    <!-- Appearance -->
+    <!-- auto: tint icons that are already grayscale; all: tint every icon; none: original colors -->
+    <entry name="monochromeMode" type="String">
+      <default>auto</default>
+    </entry>
+    <!-- 0 = automatic: 90% of the height the panel gives the widget (20 px on a 30 px panel) -->
+    <entry name="iconSize" type="Int">
+      <default>0</default>
+      <min>0</min>
+      <max>28</max>
+    </entry>
+    <entry name="itemSpacing" type="Int">
+      <default>2</default>
+      <min>0</min>
+      <max>8</max>
+    </entry>
+    <!-- seconds without hover before the expanded overflow collapses; 0 = never -->
+    <entry name="autoCollapse" type="Int">
+      <default>10</default>
+      <min>0</min>
+      <max>60</max>
+    </entry>
+  </group>
+</kcfg>

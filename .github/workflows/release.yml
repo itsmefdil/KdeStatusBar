@@ -1,0 +1,65 @@
+# Build, test and publish a GitHub Release whenever a version tag is pushed.
+#
+#   1. bump "Version" in package/metadata.json (and project() in CMakeLists.txt), commit
+#   2. git tag v<version> && git push origin v<version>
+#
+# Assets: the source tarball (what users build) and the QML-only .plasmoid.
+# The KDE Store cannot ship the compiled C++ part, so the Store is not updated from here.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm --needed base-devel cmake extra-cmake-modules \
+            qt6-base qt6-declarative kwindowsystem python zip github-cli git
+      - uses: actions/checkout@v5
+
+      - name: Check tag matches metadata.json and CMake versions
+        run: |
+          VERSION=$(python3 -c 'import json;print(json.load(open("package/metadata.json"))["KPlugin"]["Version"])')
+          CMAKE_VERSION=$(sed -n 's/^project(KdeStatusBar VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ] || [ "$VERSION" != "$CMAKE_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, metadata.json $VERSION and CMakeLists.txt $CMAKE_VERSION must match"
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build and test
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j"$(nproc)"
+          QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+
+      - name: Package
+        run: |
+          rm -rf build
+          scripts/package.sh
+          unzip -l "build/KdeStatusBar-$VERSION.plasmoid" | grep -q " metadata.json$" \
+            || { echo "::error::metadata.json missing at package root"; exit 1; }
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          cat > notes.md <<NOTES
+          **Install from source** (the widget has a small C++ part, so it must be built):
+          download \`KdeStatusBar-$VERSION.tar.gz\`, unpack it and follow the README.
+
+          The \`.plasmoid\` contains only the QML part; it works only when the C++ module from the
+          same version is installed.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" \
+            "build/KdeStatusBar-$VERSION.tar.gz" "build/KdeStatusBar-$VERSION.plasmoid" \
+            --title "Status Bar $VERSION" --notes-file notes.md --generate-notes

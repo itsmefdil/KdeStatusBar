@@ -1,0 +1,25 @@
+# Build the C++ module and run the tests. Arch Linux ships current Qt 6 and KF6;
+# Ubuntu runners have no KF6, so the job runs in an Arch container.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm --needed base-devel cmake extra-cmake-modules \
+            qt6-base qt6-declarative kwindowsystem python zip
+      - uses: actions/checkout@v5
+      - name: Build
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j"$(nproc)"
+      - name: Test
+        run: QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
