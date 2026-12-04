@@ -17,7 +17,38 @@ PlasmaCore.Dialog {
     type: PlasmaCore.Dialog.AppletPopup
     hideOnWindowDeactivate: true
     flags: Qt.WindowStaysOnTopHint
-    visualParent: button
+
+    // The widget gets less than the panel's thickness (panel margins), so placing the popup
+    // under the button would cover the panel's bottom edge. Anchor it instead to an invisible
+    // item spanning the full panel window across the button: the popup opens at the panel edge.
+    property Item panelAnchor: Item {}
+    onButtonChanged: placeAnchor()
+
+    function placeAnchor() {
+        visualParent = null;
+        if (!button)
+            return;
+        const content = button.Window.contentItem;
+        if (!content) {
+            visualParent = button;
+            return;
+        }
+        const p = button.mapToItem(content, 0, 0);
+        const anchor = panelAnchor;
+        anchor.parent = content;
+        if (location === PlasmaCore.Types.LeftEdge || location === PlasmaCore.Types.RightEdge) {
+            anchor.x = 0;
+            anchor.width = content.width;
+            anchor.y = p.y;
+            anchor.height = button.height;
+        } else {
+            anchor.x = p.x;
+            anchor.width = button.width;
+            anchor.y = 0;
+            anchor.height = content.height;
+        }
+        visualParent = anchor;   // reassign so the Dialog recomputes its position
+    }
 
     function openFor(btn, svc, path) {
         if (visible && button === btn) {
@@ -85,6 +116,7 @@ PlasmaCore.Dialog {
         showFallback.stop();
         if (visible || !stack.currentItem)
             return;
+        placeAnchor();   // the bar may have moved or resized since the button was set
         visible = true;
         requestActivate();
         stack.currentItem.forceActiveFocus();
