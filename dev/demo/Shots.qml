@@ -68,8 +68,19 @@ Item {
             ListElement { Description: "Built-in Speakers"; Default: true }
             ListElement { Description: "Headphones"; Default: false }
         }
+        readonly property bool inputAvailable: true
+        readonly property real inputVolume: 70
+        readonly property bool inputMuted: false
+        readonly property string inputIconName: "microphone-sensitivity-high-symbolic"
+        readonly property var inputs: ListModel {
+            ListElement { Description: "Built-in Microphone"; Default: true }
+            ListElement { Description: "Headset Microphone"; Default: false }
+        }
         function setVolume(v) {}
         function setDefaultOutput(o) {}
+        function setInputVolume(v) {}
+        function toggleInputMute() {}
+        function setDefaultInput(s) {}
         function openSettings() {}
     }
 

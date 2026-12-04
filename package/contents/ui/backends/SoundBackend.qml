@@ -10,6 +10,10 @@ import org.kde.plasma.private.volume
 //   streams  — model, roles: PulseObject (SinkInput), Client, Name …
 //   sink, toPercent(raw), setVolume(v), toggleMute(), setDefaultOutput(sink),
 //   setStreamVolume(stream, v), openSettings()
+//   Input (microphone):
+//   inputAvailable, inputVolume (0-100), inputMuted, inputName, inputIconName
+//   inputs — model, roles: PulseObject (Source), Description, Default …
+//   source, setInputVolume(v), toggleInputMute(), setDefaultInput(source)
 QtObject {
     id: backend
 
@@ -27,6 +31,22 @@ QtObject {
     readonly property var outputs: PulseObjectFilterModel {
         filterOutInactiveDevices: true
         sourceModel: SinkModel {}
+    }
+
+    readonly property var source: PreferredDevice.source
+    readonly property bool inputAvailable: !!source && source.name !== "auto_null"
+    readonly property real inputVolume: inputAvailable ? toPercent(source.volume) : 0
+    readonly property bool inputMuted: inputAvailable && source.muted
+    readonly property string inputName: inputAvailable ? source.description : ""
+    readonly property string inputIconName: !inputAvailable || inputMuted || inputVolume <= 0
+        ? "microphone-sensitivity-muted-symbolic"
+        : inputVolume < 34 ? "microphone-sensitivity-low-symbolic"
+        : inputVolume < 67 ? "microphone-sensitivity-medium-symbolic"
+        : "microphone-sensitivity-high-symbolic"
+
+    readonly property var inputs: PulseObjectFilterModel {
+        filterOutInactiveDevices: true
+        sourceModel: SourceModel {}
     }
 
     readonly property var streams: PulseObjectFilterModel {
@@ -56,6 +76,28 @@ QtObject {
     function toggleMute() {
         if (available) {
             sink.muted = !sink.muted;
+        }
+    }
+
+    function setInputVolume(percent) {
+        if (!inputAvailable) {
+            return;
+        }
+        source.volume = toRaw(percent);
+        if (percent > 0 && source.muted) {
+            source.muted = false;
+        }
+    }
+
+    function toggleInputMute() {
+        if (inputAvailable) {
+            source.muted = !source.muted;
+        }
+    }
+
+    function setDefaultInput(pulseObject) {
+        if (pulseObject) {
+            pulseObject.default = true;
         }
     }
 

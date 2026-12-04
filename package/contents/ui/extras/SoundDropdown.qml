@@ -41,6 +41,47 @@ DropdownPage {
     }
 
     DropdownSeparator {}
+    SectionLabel { text: i18n("Input") }
+    Item {
+        Layout.fillWidth: true
+        visible: page.backend.inputAvailable
+        implicitHeight: inputSlider.implicitHeight + 8
+        StatusSlider {
+            id: inputSlider
+            x: Tokens.menuRowPadding
+            width: parent.width - 2 * Tokens.menuRowPadding
+            anchors.verticalCenter: parent.verticalCenter
+            iconName: page.backend.inputIconName
+            accessibleName: i18n("Input Volume")
+            value: page.backend.inputVolume
+            onMoved: page.backend.setInputVolume(value)
+        }
+    }
+    ActionRow {
+        visible: page.backend.inputAvailable
+        checkType: "check"
+        checked: page.backend.inputMuted
+        text: i18n("Mute Microphone")
+        onTriggered: page.backend.toggleInputMute()
+    }
+    Repeater {
+        model: page.backend.inputs
+        delegate: ActionRow {
+            required property var model
+            checkType: "radio"
+            checked: model.Default
+            text: model.Description
+            onTriggered: page.backend.setDefaultInput(model.PulseObject)
+        }
+    }
+    ActionRow {
+        visible: !page.backend.inputAvailable
+        interactive: false
+        secondary: true
+        text: i18n("No input devices")
+    }
+
+    DropdownSeparator {}
     ActionRow {
         text: i18n("Sound Settings…")
         onTriggered: page.closeAnd(page.backend.openSettings)
